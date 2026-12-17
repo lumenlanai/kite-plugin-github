@@ -1,0 +1,27 @@
+[
+  {
+    "name": "list_runners",
+    "label": {
+      "zh": "查看自托管执行器",
+      "en": "List self-hosted runners"
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "org": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "repo": {
+          "type": "string"
+        },
+        "cursor": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+]
