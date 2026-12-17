@@ -1,0 +1,202 @@
+{
+ "recordedAt": "2026-12-17T02:02:30+00:00",
+ "method": "POST https://api.githubcopilot.com/mcp/ initialize + tools/list, header X-MCP-Toolsets: context,repos,issues,pull_requests,users,actions; recorded by host via gh login token (token not stored)",
+ "server": {
+  "name": "github-mcp-server",
+  "version": "github-mcp-server/remote-4c55ee76df526e1795fa3bbce424c89a454c2236"
+ },
+ "tools": [
+  {
+   "name": "actions_get",
+   "readOnlyHint": true
+  },
+  {
+   "name": "actions_list",
+   "readOnlyHint": true
+  },
+  {
+   "name": "actions_run_trigger",
+   "readOnlyHint": false
+  },
+  {
+   "name": "add_comment_to_pending_review",
+   "readOnlyHint": false
+  },
+  {
+   "name": "add_issue_comment",
+   "readOnlyHint": false
+  },
+  {
+   "name": "add_reply_to_pull_request_comment",
+   "readOnlyHint": false
+  },
+  {
+   "name": "create_branch",
+   "readOnlyHint": false
+  },
+  {
+   "name": "create_or_update_file",
+   "readOnlyHint": false
+  },
+  {
+   "name": "create_pull_request",
+   "readOnlyHint": false
+  },
+  {
+   "name": "create_repository",
+   "readOnlyHint": false
+  },
+  {
+   "name": "delete_file",
+   "readOnlyHint": false
+  },
+  {
+   "name": "fork_repository",
+   "readOnlyHint": false
+  },
+  {
+   "name": "get_commit",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_file_contents",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_job_logs",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_label",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_latest_release",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_me",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_release_by_tag",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_tag",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_team_members",
+   "readOnlyHint": true
+  },
+  {
+   "name": "get_teams",
+   "readOnlyHint": true
+  },
+  {
+   "name": "issue_read",
+   "readOnlyHint": true
+  },
+  {
+   "name": "issue_write",
+   "readOnlyHint": false
+  },
+  {
+   "name": "list_branches",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_commits",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_issue_fields",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_issue_types",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_issues",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_pull_requests",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_releases",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_repository_collaborators",
+   "readOnlyHint": true
+  },
+  {
+   "name": "list_tags",
+   "readOnlyHint": true
+  },
+  {
+   "name": "merge_pull_request",
+   "readOnlyHint": false
+  },
+  {
+   "name": "pull_request_read",
+   "readOnlyHint": true
+  },
+  {
+   "name": "pull_request_review_write",
+   "readOnlyHint": false
+  },
+  {
+   "name": "push_files",
+   "readOnlyHint": false
+  },
+  {
+   "name": "search_code",
+   "readOnlyHint": true
+  },
+  {
+   "name": "search_commits",
+   "readOnlyHint": true
+  },
+  {
+   "name": "search_issues",
+   "readOnlyHint": true
+  },
+  {
+   "name": "search_pull_requests",
+   "readOnlyHint": true
+  },
+  {
+   "name": "search_repositories",
+   "readOnlyHint": true
+  },
+  {
+   "name": "search_users",
+   "readOnlyHint": true
+  },
+  {
+   "name": "sub_issue_write",
+   "readOnlyHint": false
+  },
+  {
+   "name": "ui_get",
+   "readOnlyHint": true
+  },
+  {
+   "name": "update_issue_comment",
+   "readOnlyHint": false
+  },
+  {
+   "name": "update_pull_request",
+   "readOnlyHint": false
+  },
+  {
+   "name": "update_pull_request_branch",
+   "readOnlyHint": false
+  }
+ ]
+}
