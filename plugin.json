@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "github",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Official GitHub MCP and call history",
   "author": {
     "name": "Lumenlan"
@@ -10,7 +10,7 @@
   "repository": "https://github.com/lumenlanai/kite-plugin-github",
   "extensions": {
     "com.lumenlan.kite": {
-      "protocol": "1.1",
+      "protocol": "1.2",
       "toolPrefix": "github",
       "displayName": {
         "zh": "GitHub",
@@ -21,28 +21,173 @@
         "api.githubcopilot.com",
         "api.github.com"
       ],
-      "credentials": {
-        "type": "api_token",
-        "fields": [
-          {
-            "key": "token",
-            "label": {
-              "zh": "令牌",
-              "en": "Token"
-            },
-            "secret": true,
-            "vaultField": "secret"
+      "connect": {
+        "site": {
+          "id": "github",
+          "name": {
+            "zh": "GitHub",
+            "en": "GitHub"
           }
-        ],
-        "help": {
-          "zh": "使用已授予所需权限的个人访问令牌。",
-          "en": "Use a personal access token with the permissions you need."
         },
-        "header": {
-          "name": "Authorization",
-          "prefix": "Bearer ",
-          "field": "token"
-        }
+        "methods": [
+          {
+            "id": "oauth",
+            "type": "oauth",
+            "label": {
+              "zh": "授权登录",
+              "en": "Sign in with GitHub"
+            },
+            "help": {
+              "zh": "在 GitHub 上授权，不用复制令牌。",
+              "en": "Authorize on GitHub. There is no token to copy."
+            },
+            "oauth": {
+              "issuer": "https://github.com/login/oauth",
+              "authorizationEndpoint": "https://github.com/login/oauth/authorize",
+              "tokenEndpoint": "https://github.com/login/oauth/access_token",
+              "issParameter": true,
+              "clientAuth": "post",
+              "scopes": [],
+              "grants": [
+                {
+                  "zh": "读写所选仓库的代码、议题、合并请求和工作流文件",
+                  "en": "Read and write code, issues, pull requests and workflow files in the chosen repositories"
+                },
+                {
+                  "zh": "查看和运行 Actions",
+                  "en": "View and run Actions"
+                },
+                {
+                  "zh": "创建仓库、管理仓库设置",
+                  "en": "Create repositories and manage repository settings"
+                },
+                {
+                  "zh": "查看组织成员和组织的自托管执行器",
+                  "en": "View organization members and organization self-hosted runners"
+                }
+              ],
+              "revocation": {
+                "type": "http",
+                "url": "https://api.github.com/applications/{client_id}/grant",
+                "method": "DELETE",
+                "body": "json_access_token"
+              },
+              "app": {
+                "consoleUrl": "https://github.com/settings/apps/new",
+                "steps": [
+                  {
+                    "zh": "主页地址可以填你的云鸢网址。取消勾选 Webhook 下的「Active」，保持「Expire user authorization tokens」勾选。",
+                    "en": "Your Kite address can be the homepage URL. Clear “Active” under Webhook and keep “Expire user authorization tokens” selected."
+                  },
+                  {
+                    "zh": "在 Permissions 里，把 Repository 的 Actions、Administration、Contents、Issues、Pull requests、Workflows 设为 Read and write，把 Organization 的 Members、Self-hosted runners 设为 Read-only。要装到别的账号或组织，选「Any account」。",
+                    "en": "Under Permissions, set the repository permissions Actions, Administration, Contents, Issues, Pull requests and Workflows to Read and write, and the organization permissions Members and Self-hosted runners to Read-only. To install it on other accounts or organizations, select “Any account”."
+                  },
+                  {
+                    "zh": "创建后点「Generate a client secret」。安装页地址填 https://github.com/apps/应用名/installations/new。",
+                    "en": "After creating the app, select “Generate a client secret”. The install page address is https://github.com/apps/APP-NAME/installations/new."
+                  }
+                ],
+                "installPage": {
+                  "zh": "还要在 GitHub 选好它能访问的仓库，没选时它看不到任何仓库。",
+                  "en": "Also choose on GitHub which repositories it can access. Until you do, it can’t see any."
+                }
+              }
+            },
+            "delivery": {
+              "mode": "proxy",
+              "hosts": [
+                "api.github.com",
+                "api.githubcopilot.com"
+              ]
+            },
+            "account": {
+              "url": "https://api.github.com/user",
+              "field": "login"
+            }
+          },
+          {
+            "id": "token",
+            "type": "secret",
+            "label": {
+              "zh": "填令牌",
+              "en": "Use a token"
+            },
+            "help": {
+              "zh": "经典令牌看不到组织的自托管执行器，要看请用授权登录。",
+              "en": "A classic token can’t list an organization’s self-hosted runners. Sign in with GitHub for that."
+            },
+            "guide": {
+              "ways": [
+                {
+                  "title": {
+                    "zh": "手动",
+                    "en": "By hand"
+                  },
+                  "steps": [
+                    {
+                      "text": {
+                        "zh": "打开 GitHub，点右上角头像进 Settings，再进 Developer settings → Personal access tokens → Tokens (classic)。",
+                        "en": "On GitHub, select your picture, then Settings → Developer settings → Personal access tokens → Tokens (classic)."
+                      },
+                      "link": {
+                        "label": {
+                          "zh": "打开 GitHub 设置",
+                          "en": "Open GitHub settings"
+                        },
+                        "url": "https://github.com/settings/tokens"
+                      }
+                    },
+                    {
+                      "text": {
+                        "zh": "点 Generate new token (classic)，名字填 Kite，把这 3 项都勾上。",
+                        "en": "Select Generate new token (classic), name it Kite and select these 3 scopes."
+                      },
+                      "code": {
+                        "zh": "repo\nworkflow\nread:org",
+                        "en": "repo\nworkflow\nread:org"
+                      }
+                    },
+                    {
+                      "text": {
+                        "zh": "点 Generate token，把显示的令牌填到这个页面。它只显示这一次。",
+                        "en": "Select Generate token and enter the token on this page. It’s shown only once."
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            "credentialType": "api_token",
+            "fields": [
+              {
+                "key": "token",
+                "label": {
+                  "zh": "令牌",
+                  "en": "Token"
+                },
+                "secret": true,
+                "vaultField": "secret"
+              }
+            ],
+            "delivery": {
+              "mode": "proxy",
+              "hosts": [
+                "api.github.com",
+                "api.githubcopilot.com"
+              ],
+              "header": {
+                "name": "Authorization",
+                "prefix": "Bearer ",
+                "field": "token"
+              }
+            },
+            "account": {
+              "url": "https://api.github.com/user",
+              "field": "login"
+            }
+          }
+        ]
       },
       "tools": {
         "get_me": {
