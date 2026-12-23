@@ -9,7 +9,7 @@ Use GitHub's official MCP tools for repositories, issues, pull requests, users, 
 In Kite, install the GitHub plugin and connect your account in one of two ways:
 
 - **Sign in with GitHub** (recommended). Then choose on GitHub which repositories
-  the app can access; until you do, it can't see any. Self-hosted deployments
+  the app can access. Until you do, it can only see public ones. Self-hosted deployments
   register their own GitHub App first, and Kite shows the steps.
 - **Use a token.** Create a personal access token (classic) with the `repo`,
   `workflow` and `read:org` scopes. It can't list an organization's self-hosted

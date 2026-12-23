@@ -89,8 +89,8 @@
                   }
                 ],
                 "installPage": {
-                  "zh": "还要在 GitHub 选好它能访问的仓库，没选时它看不到任何仓库。",
-                  "en": "Also choose on GitHub which repositories it can access. Until you do, it can’t see any."
+                  "zh": "还要在 GitHub 选好它能访问的仓库，没选时它只能看公开仓库。",
+                  "en": "Also choose on GitHub which repositories it can access. Until you do, it can only see public ones."
                 }
               }
             },
