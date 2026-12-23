@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "github",
   "version": "1.2.0",
-  "description": "Official GitHub MCP and call history",
+  "description": "Repositories, issues, pull requests and Actions",
   "author": {
     "name": "Lumenlan"
   },
