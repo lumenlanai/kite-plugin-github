@@ -12,7 +12,7 @@ import (
 
 type github struct{ transport }
 
-func (g github) Call(ctx context.Context, cred *OpsCredential, tool string, args json.RawMessage, _ string) (json.RawMessage, error) {
+func (g github) Call(ctx context.Context, tool string, args json.RawMessage, _ string) (json.RawMessage, error) {
 	if tool != "list_runners" {
 		return nil, ErrUnknownTool
 	}
@@ -30,7 +30,7 @@ func (g github) Call(ctx context.Context, cred *OpsCredential, tool string, args
 		return nil, ErrInput
 	}
 	if input.Org == "" && input.Owner == "" && input.Repo == "" {
-		resources, err := g.organizationRunners(ctx, cred, input.Cursor)
+		resources, err := g.organizationRunners(ctx, input.Cursor)
 		if err != nil {
 			return nil, err
 		}
@@ -49,22 +49,27 @@ func (g github) Call(ctx context.Context, cred *OpsCredential, tool string, args
 	if err != nil {
 		return nil, err
 	}
-	resources, err := g.runners(ctx, cred, route, page)
+	resources, err := g.runners(ctx, route, page)
+	var failure *UpstreamError
+	if input.Repo != "" && errors.As(err, &failure) && failure.Status == http.StatusNotFound {
+		// GitHub answers 404 for a repository the account was not given.
+		return json.Marshal(OpsResources{Status: "empty", Rows: []OpsResource{}})
+	}
 	if err != nil {
 		return nil, err
 	}
 	return json.Marshal(resources)
 }
 
-func (g github) runners(ctx context.Context, cred *OpsCredential, route string, page int) (OpsResources, error) {
+func (g github) runners(ctx context.Context, route string, page int) (OpsResources, error) {
 	var result OpsResources
 	const perPage = 50
-	req, err := tokenRequest(ctx, http.MethodGet, "https://api.github.com"+route+"/actions/runners?per_page=50&page="+strconv.Itoa(page), nil, g.header, cred)
+	req, err := apiRequest(ctx, http.MethodGet, "https://api.github.com"+route+"/actions/runners?per_page=50&page="+strconv.Itoa(page), nil)
 	if err != nil {
 		return result, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	status, data, err := g.request(req, cred)
+	status, data, err := g.request(req)
 	if err != nil {
 		return result, err
 	}
@@ -106,7 +111,7 @@ func (g github) runners(ctx context.Context, cred *OpsCredential, route string, 
 	return result, nil
 }
 
-func (g github) organizationRunners(ctx context.Context, cred *OpsCredential, cursor string) (OpsResources, error) {
+func (g github) organizationRunners(ctx context.Context, cursor string) (OpsResources, error) {
 	const limit = 50
 	result := OpsResources{Status: "ok", Rows: make([]OpsResource, 0, limit)}
 	var start, skip int
@@ -127,12 +132,12 @@ func (g github) organizationRunners(ctx context.Context, cred *OpsCredential, cu
 			return result, ErrInput
 		}
 	}
-	req, err := tokenRequest(ctx, http.MethodGet, "https://api.github.com/user/orgs?per_page=10&page=1", nil, g.header, cred)
+	req, err := apiRequest(ctx, http.MethodGet, "https://api.github.com/user/orgs?per_page=10&page=1", nil)
 	if err != nil {
 		return result, err
 	}
 	req.Header.Set("Accept", "application/vnd.github+json")
-	status, data, err := g.request(req, cred)
+	status, data, err := g.request(req)
 	if err != nil {
 		return result, err
 	}
@@ -154,7 +159,7 @@ func (g github) organizationRunners(ctx context.Context, cred *OpsCredential, cu
 		if i < start || !validPathID(org.Login) {
 			continue
 		}
-		rows, err := g.runners(ctx, cred, "/orgs/"+url.PathEscape(org.Login), page)
+		rows, err := g.runners(ctx, "/orgs/"+url.PathEscape(org.Login), page)
 		if err != nil {
 			var failure *UpstreamError
 			if errors.As(err, &failure) && failure.Status == http.StatusForbidden {

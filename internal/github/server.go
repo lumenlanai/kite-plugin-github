@@ -13,31 +13,11 @@ import (
 //go:embed tools.json
 var toolDefinitions []byte
 
-type OpsCredential struct {
-	token []byte
-}
-
-func (c *OpsCredential) Bytes(key string) []byte {
-	if c == nil || key != "token" {
-		return nil
-	}
-	return c.token
-}
-
-func (c *OpsCredential) Visit(visit func([]byte)) {
-	if c != nil && len(c.token) != 0 {
-		visit(c.token)
-	}
-}
-
 func New(do Requester) (*server.Server, error) {
 	if do == nil {
-		do = defaultRequester()
+		do = send
 	}
-	connector := github{transport{
-		do: do, host: "api.github.com",
-		header: tokenHeader{Name: "Authorization", Prefix: "Bearer "},
-	}}
+	connector := github{transport{do: do, host: "api.github.com"}}
 	var definitions []struct {
 		Name        string          `json:"name"`
 		Label       LocalText       `json:"label"`
@@ -56,24 +36,11 @@ func New(do Requester) (*server.Server, error) {
 		tools = append(tools, server.Tool{
 			Name: definition.Name, Description: description, InputSchema: definition.InputSchema,
 			Call: func(ctx context.Context, call server.Call) (server.Result, error) {
-				metadata := call.Meta[server.MetaCredentials]
-				var fields struct {
-					Token string `json:"token"`
-				}
-				if len(metadata) != 0 && json.Unmarshal(metadata, &fields) != nil {
-					return server.Result{}, toolError("mcp_input_invalid")
-				}
-				if fields.Token == "" {
-					return server.Result{}, toolError("ops_permission_denied")
-				}
-				credential := &OpsCredential{token: []byte(fields.Token)}
-				defer clear(credential.token)
-
 				// These connectors do not consume a frozen preview for a write and
 				// declare no reconcilable tools. The host owns confirmation.
 				var callID string
 				_ = json.Unmarshal(call.Meta[server.MetaCallID], &callID)
-				result, err := connector.Call(ctx, credential, call.Name, call.Arguments, callID)
+				result, err := connector.Call(ctx, call.Name, call.Arguments, callID)
 				if err != nil {
 					return server.Result{}, toolFailure(err)
 				}
@@ -85,7 +52,7 @@ func New(do Requester) (*server.Server, error) {
 			},
 		})
 	}
-	return server.New("github", "1.1.0", tools)
+	return server.New("github", "1.2.0", tools)
 }
 
 type toolError string
