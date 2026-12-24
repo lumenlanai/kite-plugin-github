@@ -32,6 +32,9 @@ func TestRecordedRemoteToolRisks(t *testing.T) {
 	if len(expected) != 48 {
 		t.Fatalf("recorded %d tools, want 48", len(expected))
 	}
+	// Opening and editing a pull request are ordinary writes the user is not
+	// asked about each time. Every other writing tool stays unrated.
+	writes := map[string]bool{"create_pull_request": true, "update_pull_request": true}
 	manifestJSON, err := os.ReadFile("plugin.json")
 	if err != nil {
 		t.Fatal(err)
@@ -62,6 +65,10 @@ func TestRecordedRemoteToolRisks(t *testing.T) {
 		if expected[name] {
 			if risk == nil || *risk != "read" {
 				t.Errorf("recorded read-only tool %q must declare read risk", name)
+			}
+		} else if writes[name] {
+			if risk == nil || *risk != "write" {
+				t.Errorf("tool %q must declare write risk", name)
 			}
 		} else if risk != nil {
 			t.Errorf("recorded non-read-only tool %q must omit risk, got %q", name, *risk)
