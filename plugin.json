@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "github",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Repositories, issues, pull requests and Actions",
   "author": {
     "name": "Lumenlan"
@@ -261,8 +261,10 @@
         "create_pull_request": {
           "server": "github-remote",
           "label": {
+            "zh": "创建合并请求",
             "en": "Create a pull request"
-          }
+          },
+          "risk": "write"
         },
         "create_repository": {
           "server": "github-remote",
@@ -510,8 +512,10 @@
         "update_pull_request": {
           "server": "github-remote",
           "label": {
+            "zh": "修改合并请求",
             "en": "Update a pull request"
-          }
+          },
+          "risk": "write"
         },
         "update_pull_request_branch": {
           "server": "github-remote",
