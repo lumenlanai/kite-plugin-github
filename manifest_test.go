@@ -5,6 +5,7 @@ import (
 	"maps"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -39,21 +40,26 @@ func TestRecordedRemoteToolRisks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	type toolEntry struct {
+		Server string  `json:"server"`
+		Risk   *string `json:"risk"`
+		Label  struct {
+			ZH string `json:"zh"`
+			EN string `json:"en"`
+		} `json:"label"`
+	}
 	var manifest struct {
 		Extensions map[string]struct {
-			Tools map[string]struct {
-				Server string  `json:"server"`
-				Risk   *string `json:"risk"`
-			} `json:"tools"`
+			Tools map[string]toolEntry `json:"tools"`
 		} `json:"extensions"`
 	}
 	if err := json.Unmarshal(manifestJSON, &manifest); err != nil {
 		t.Fatal(err)
 	}
-	remote := make(map[string]*string)
+	remote := make(map[string]toolEntry)
 	for name, tool := range manifest.Extensions["com.lumenlan.kite"].Tools {
 		if tool.Server == "github-remote" {
-			remote[name] = tool.Risk
+			remote[name] = tool
 		}
 	}
 	got, want := slices.Sorted(maps.Keys(remote)), slices.Sorted(maps.Keys(expected))
@@ -61,12 +67,30 @@ func TestRecordedRemoteToolRisks(t *testing.T) {
 		t.Fatalf("remote tool set is %v, want %v", got, want)
 	}
 	for _, name := range want {
-		risk := remote[name]
+		tool := remote[name]
+		risk := tool.Risk
 		if expected[name] {
 			if risk == nil || *risk != "read" {
 				t.Errorf("recorded read-only tool %q must declare read risk", name)
 			}
-		} else if writes[name] {
+			continue
+		}
+		if strings.TrimSpace(tool.Label.ZH) == "" || strings.TrimSpace(tool.Label.EN) == "" {
+			t.Errorf("non-read-only tool %q must have Chinese and English labels", name)
+		}
+		if name == "actions_run_trigger" {
+			for _, term := range []string{"Actions", "费用"} {
+				if !strings.Contains(tool.Label.ZH, term) {
+					t.Errorf("actions_run_trigger Chinese label must mention %q", term)
+				}
+			}
+			for _, term := range []string{"Actions", "minutes", "charges"} {
+				if !strings.Contains(tool.Label.EN, term) {
+					t.Errorf("actions_run_trigger English label must mention %q", term)
+				}
+			}
+		}
+		if writes[name] {
 			if risk == nil || *risk != "write" {
 				t.Errorf("tool %q must declare write risk", name)
 			}
