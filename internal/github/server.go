@@ -52,7 +52,7 @@ func New(do Requester) (*server.Server, error) {
 			},
 		})
 	}
-	return server.New("github", "1.2.1", tools)
+	return server.New("github", "1.3.0", tools)
 }
 
 type toolError string

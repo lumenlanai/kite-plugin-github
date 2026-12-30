@@ -4,7 +4,8 @@ description: Work with repositories, issues, pull requests and Actions on the us
 ---
 
 Use the `github_` tools for repositories, issues, pull requests, users and
-Actions, and `github_list_runners` for self-hosted runners.
+Actions, and `github_list_runners` for self-hosted runners. Call whatever full
+tool name appears in your current tool list.
 
 ## When a repository cannot be read
 
@@ -23,7 +24,7 @@ runners. If the user wants them, suggest signing in with GitHub instead.
 ## 中文
 
 仓库、议题、合并请求、用户和 Actions 用 `github_` 开头的工具，自托管执行器用
-`github_list_runners`。
+`github_list_runners`。调用时以当前工具列表显示的全名为准。
 
 用授权登录连接的账号，只能访问用户为应用选中的仓库。结果为空，或仓库像是不存在，
 通常是还没选。先提醒用户到 GitHub 上选好仓库（插件页已连接账号处有入口），等对方说
