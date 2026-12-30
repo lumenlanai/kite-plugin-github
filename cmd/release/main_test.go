@@ -17,7 +17,7 @@ import (
 
 func TestBuildRelease(t *testing.T) {
 	t.Chdir(t.TempDir())
-	manifest := []byte("{\n  \"name\": \"sample\", \"version\": \"1.3.0\",\n  \"extensions\": {\"com.lumenlan.kite\": {\"protocol\": \"1.3\"}}\n}\n")
+	manifest := []byte("{\n  \"name\": \"sample\", \"version\": \"1.4.0\",\n  \"extensions\": {\"com.lumenlan.kite\": {\"protocol\": \"1.3\"}}\n}\n")
 	if err := os.WriteFile("plugin.json", manifest, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -26,12 +26,12 @@ func TestBuildRelease(t *testing.T) {
 	}
 	expectedPlatforms := []string{"any", "darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64", "windows-amd64", "windows-arm64"}
 	for _, platform := range expectedPlatforms {
-		filename := "sample-1.3.0-" + platform + ".zip"
+		filename := "sample-1.4.0-" + platform + ".zip"
 		if err := os.WriteFile(filepath.Join("packages", filename), []byte("fixture:"+platform), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if err := run([]string{"build", "-dist", "packages"}, "v1.3.0", true); err != nil {
+	if err := run([]string{"build", "-dist", "packages"}, "v1.4.0", true); err != nil {
 		t.Fatal(err)
 	}
 	raw, err := os.ReadFile("packages/release.json")
@@ -54,7 +54,7 @@ func TestBuildRelease(t *testing.T) {
 	if err := json.Unmarshal(raw, &output); err != nil {
 		t.Fatal(err)
 	}
-	if output.Name != "sample" || output.Version != "1.3.0" || output.Protocol != "1.3" ||
+	if output.Name != "sample" || output.Version != "1.4.0" || output.Protocol != "1.3" ||
 		output.MinCore != "v0.53.0" || output.Source != "official" ||
 		output.ManifestSHA256 != fmt.Sprintf("%x", sha256.Sum256(manifest)) ||
 		len(output.Artifacts) != len(expectedPlatforms) {
@@ -62,7 +62,7 @@ func TestBuildRelease(t *testing.T) {
 	}
 	for i, platform := range expectedPlatforms {
 		entry := output.Artifacts[i]
-		wantURL := "https://plugins.lumenlan.com/v1/packages/sample/1.3.0/sample-1.3.0-" + platform + ".zip"
+		wantURL := "https://plugins.lumenlan.com/v1/packages/sample/1.4.0/sample-1.4.0-" + platform + ".zip"
 		wantSHA := fmt.Sprintf("%x", sha256.Sum256([]byte("fixture:"+platform)))
 		if entry.Platform != platform || entry.URL != wantURL || entry.SHA256 != wantSHA {
 			t.Fatalf("artifact %d: %+v, want %s %s %s", i, entry, platform, wantURL, wantSHA)
